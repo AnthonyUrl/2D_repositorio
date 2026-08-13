@@ -103,13 +103,24 @@ public class MainMenuManager : MonoBehaviour
 
     public void UnlockAllLevels()
     {
+        Debug.Log("🟠 [MainMenu] Botón UNLOCK TODOS LOS NIVELES presionado.");
         GameManager.Instance.UnlockAllLevels();
+        if(levelSelection != null)
+        {
+            levelSelection.RefreshButtons();
+        }
         CheckWhichContainerToShow();
     }
 
     public void ResetAllLevels()
     {
+        Debug.Log("🟠 [MainMenu] Botón RESETEAR NIVELES presionado.");
         GameManager.Instance.ResetAllLevels();
+        if(levelSelection != null)
+        {
+            levelSelection.RefreshButtons();
+        }
         CheckWhichContainerToShow();
+        Debug.Log($"🟠 [MainMenu] Después de reset. CheckWhichContainerToShow: allUnlocked={GameManager.Instance.CheckIfAllLevelsUnlocked()}");
     }
 }

@@ -8,9 +8,19 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] Transform attackPoint;
     [SerializeField] LayerMask isDamageable;
 
+    [Header("Air Attack")]
+    [SerializeField] bool canAttackInAir = true;
+    [SerializeField] bool reduceFallOnAirAttack = true;
+    [SerializeField] [Range(0f, 1f)] float airAttackGravityMultiplier = 0.3f;
+
     private PlayerAnimation playerAnimation;
     private VisualDamageFeedback damageFeedback;
     private HealthSystem healthSystem;
+    private PlayerMovement playerMovement;
+    private Rigidbody2D rb;
+
+    private float initialGravityScale;
+    private bool isAirAttacking = false;
 
     private bool canAttack = true;
 
@@ -21,6 +31,9 @@ public class PlayerCombat : MonoBehaviour
         playerAnimation = GetComponentInChildren<PlayerAnimation>();
         damageFeedback = GetComponentInChildren<VisualDamageFeedback>();
         healthSystem = GetComponent<HealthSystem>();
+        playerMovement = GetComponent<PlayerMovement>();
+        rb = GetComponent<Rigidbody2D>();
+        initialGravityScale = rb.gravityScale;
     }
 
     private void Start()
@@ -30,7 +43,11 @@ public class PlayerCombat : MonoBehaviour
 
     private void Update()
     {
+        HandleAirAttackGravityReset();
+
         if(!canAttack) return;
+
+        if(!canAttackInAir && !playerMovement.IsGrounded()) return;
 
         if(Input.GetMouseButtonDown(0))
         {
@@ -44,14 +61,41 @@ public class PlayerCombat : MonoBehaviour
         //}
     }
 
+    private void HandleAirAttackGravityReset()
+    {
+        if(isAirAttacking && playerMovement.IsGrounded())
+        {
+            EndAirAttackGravity();
+        }
+    }
+
     private void TriggerAttack()
     {
+        if(!playerMovement.IsGrounded() && reduceFallOnAirAttack)
+        {
+            StartAirAttackGravity();
+        }
+
         playerAnimation.TriggerAttack();
+    }
+
+    private void StartAirAttackGravity()
+    {
+        isAirAttacking = true;
+        rb.gravityScale = initialGravityScale * airAttackGravityMultiplier;
+    }
+
+    public void EndAirAttackGravity()
+    {
+        isAirAttacking = false;
+        rb.gravityScale = initialGravityScale;
     }
 
     // Se ejecuta desde un evento de animacion
     public void Attack()
     {
+        EndAirAttackGravity();
+
         Collider2D[] colliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, isDamageable);
         foreach(Collider2D collider in colliders)
         {

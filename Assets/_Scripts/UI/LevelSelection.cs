@@ -9,7 +9,13 @@ public class LevelSelection : MonoBehaviour
 
     private void Start()
     {
-        CreateOrReplaceButtons(); // Se invoca desde GameManager a traves de un Evento
+        RefreshButtons();
+    }
+
+    public void RefreshButtons()
+    {
+        Debug.Log($"🟢 [LevelSelection] RefreshButtons llamado. Niveles en GameData: {(GameManager.Instance?.GameData?.levels?.Count.ToString() ?? "GameData NULL")}");
+        CreateOrReplaceButtons();
     }
 
     private void CreateOrReplaceButtons()
@@ -56,7 +62,8 @@ public class LevelSelection : MonoBehaviour
 
     public void OnLevelProgressChanged()
     {
-        CreateOrReplaceButtons();
+        Debug.Log("🟢 [LevelSelection] Recibido evento OnLevelProgressChanged -> Refrescando botones...");
+        RefreshButtons();
     }
 
     private void OnEnable()

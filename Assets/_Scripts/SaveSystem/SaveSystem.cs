@@ -11,7 +11,7 @@ public class SaveSystem : MonoBehaviour
         data.lastSaveDate = DateTime.UtcNow.ToLocalTime().ToString("o");
         string json = JsonUtility.ToJson(data, true);
         string path = GetSaveFilePath();
-        File.WriteAllText(path, json); // No funciona para WebGL
+        File.WriteAllText(path, json);
     }
 
     public static GameData LoadGame()
@@ -27,8 +27,30 @@ public class SaveSystem : MonoBehaviour
         else
         {
             Debug.LogWarning("No se encontró el archivo de guardado. Creando uno nuevo...");
-            return new GameData(); // Retorna datos por defecto.
+            return new GameData();
         }
+    }
+
+    public static bool DeleteSaveFile()
+    {
+        string path = GetSaveFilePath();
+        if(File.Exists(path))
+        {
+            try
+            {
+                File.Delete(path);
+                Debug.Log($"Archivo de guardado eliminado correctamente: {path}");
+                return true;
+            }
+            catch(Exception e)
+            {
+                Debug.LogError($"No se pudo eliminar el archivo de guardado: {e.Message}");
+                return false;
+            }
+        }
+
+        Debug.LogWarning("No existe archivo de guardado para eliminar.");
+        return false;
     }
 
     private static string GetSaveFilePath()

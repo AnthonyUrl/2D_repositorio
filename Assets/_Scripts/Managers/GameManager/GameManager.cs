@@ -278,8 +278,11 @@ public class GameManager : MonoBehaviour
         for(int i = 0; i < gameData.levels.Count; i++)
         {
             gameData.levels[i].levelUnlocked = true;
-            gameData.levels[i].levelFinished = true; // Necesario? revisar
+            gameData.levels[i].levelFinished = true;
         }
+
+        gameData.levelsCompleted = gameData.levels.Count;
+        gameData.lastLevelPlayed = 1;
 
         OnLevelProgressChanged?.Invoke();
         print("Todos los niveles desbloqueados!");
@@ -288,9 +291,33 @@ public class GameManager : MonoBehaviour
 
     public void ResetAllLevels()
     {
-        gameData.levels.Clear();
+        Debug.Log("🔴 [RESET] ===== INICIANDO RESET DE NIVELES =====");
+
+        bool deleted = SaveSystem.DeleteSaveFile();
+        Debug.Log($"🔴 [RESET] Archivo JSON eliminado: {deleted}");
+
+        gameData = new GameData();
+        Debug.Log($"🔴 [RESET] GameData nuevo creado. Levels.Count inicial = {gameData.levels.Count}");
+
+        Debug.Log($"🔴 [RESET] TotalLevels según SceneManager = {TotalLevels}");
         InitializeLevels(TotalLevels);
+
+        gameData.levelsCompleted = 0;
+        gameData.lastLevelPlayed = 1;
+
+        Debug.Log($"🔴 [RESET] Después de InitializeLevels: Levels.Count = {gameData.levels.Count}");
+        for(int i = 0; i < gameData.levels.Count; i++)
+        {
+            var l = gameData.levels[i];
+            Debug.Log($"🔴 [RESET]   Nivel {l.levelNumber}: unlocked={l.levelUnlocked}, finished={l.levelFinished}, stars={l.stars}");
+        }
+
+        Debug.Log($"🔴 [RESET] Invocando OnLevelProgressChanged. Suscriptores: {(OnLevelProgressChanged != null ? OnLevelProgressChanged.GetInvocationList().Length.ToString() : "NINGUNO (NULL!!!)")}");
         OnLevelProgressChanged?.Invoke();
+
+        SaveGame();
+        Debug.Log($"🔴 [RESET] SaveGame() ejecutado. levelsCompleted={gameData.levelsCompleted}, lastLevelPlayed={gameData.lastLevelPlayed}");
+        Debug.Log("🔴 [RESET] ===== FIN RESET DE NIVELES =====");
     }
 
     public bool CheckIfAllLevelsUnlocked()

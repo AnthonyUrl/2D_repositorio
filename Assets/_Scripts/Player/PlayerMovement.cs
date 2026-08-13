@@ -39,7 +39,9 @@ public class PlayerMovement : MonoBehaviour
     private int jumps = 0;
 
     private float inputHorizontal;
+    public float CurrentHorizontalInput { get => inputHorizontal; }
     private int lastDirection = 1; // 1 derecha, -1 izquierda
+    public int LastDirection { get => lastDirection; }
 
     private bool canMove = true;
     public bool CanMove { get => canMove; set => canMove = value; }   
@@ -143,7 +145,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private bool IsGrounded()
+    public bool IsGrounded()
     {
         if(groundDetection == null)
         {

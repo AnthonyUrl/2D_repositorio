@@ -4,11 +4,13 @@ public class PlayerAnimation : MonoBehaviour
 {
     Animator anim;
     Player player;
+    PlayerMovement playerMovement;
 
     private void Awake()
     {
         anim = GetComponent<Animator>();
         player = GetComponentInParent<Player>();
+        playerMovement = player.GetComponent<PlayerMovement>();
     }
 
     public void Run(float movementInput)
@@ -43,7 +45,27 @@ public class PlayerAnimation : MonoBehaviour
 
     public void TriggerAttack()
     {
+        FlipOnAttack();
         anim.SetTrigger(Constants.ANIMATIONS.PLAYER.ATTACK_TRIGGER);
+    }
+
+    private void FlipOnAttack()
+    {
+        if(playerMovement == null) return;
+
+        float currentInput = playerMovement.CurrentHorizontalInput;
+
+        if(!Mathf.Approximately(currentInput, 0f)) return;
+
+        int dir = playerMovement.LastDirection;
+        if(dir > 0)
+        {
+            player.transform.eulerAngles = Vector3.zero;
+        }
+        else if(dir < 0)
+        {
+            player.transform.eulerAngles = new Vector2(0, 180);
+        }
     }
 
     public void Dash()
